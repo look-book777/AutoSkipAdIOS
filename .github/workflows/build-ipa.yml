@@ -24,7 +24,7 @@ jobs:
     runs-on: macos-15-intel
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Show Xcode version
         run: xcodebuild -version
@@ -57,7 +57,7 @@ jobs:
           zip -qry AutoSkipAd-unsigned.ipa Payload
 
       - name: Upload IPA artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: AutoSkipAd-iOS-IPA
           path: build/AutoSkipAd-unsigned.ipa
