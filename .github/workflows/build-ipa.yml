@@ -1,0 +1,83 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild \
+            -project AutoSkipAd.xcodeproj \
+            -scheme AutoSkipAd \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            clean build
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          APP_DIR="build/DerivedData/Build/Products/Release-iphoneos/AutoSkipAd.app"
+          test -d "$APP_DIR"
+          test -d "$APP_DIR/PlugIns/AdBlocker.appex"
+          rm -rf build/Payload
+          mkdir -p build/Payload
+          cp -R "$APP_DIR" build/Payload/
+          cd build
+          zip -qry AutoSkipAd-unsigned.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoSkipAd-iOS-IPA
+          path: build/AutoSkipAd-unsigned.ipa
+          retention-days: 14
+
+      - name: Publish IPA to Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/AutoSkipAd-unsigned.ipa
+          body: |
+            > ⚠️ **下载的 IPA 是未签名包，iOS 不能像安卓 APK 那样下载后直接安装！** 必须先签名再安装（属系统限制，不是文件损坏）。请勿安装他人提供、绑定了其个人证书和设备 UDID 的签名包。
+
+            ### 附件说明
+            - **`AutoSkipAd-unsigned.ipa`**：正式安装包，请下载这个文件用于签名安装。
+            - 本工具提供 **Safari 网页广告过滤** 与 **分享链接追踪参数净化** 功能。
+
+            ### 免费安装方法（Windows / Mac + Sideloadly，需用你自己的 Apple ID）
+            1. 在电脑上安装 [Sideloadly](https://sideloadly.io/)（Windows 还需安装 iTunes 或 Apple Devices 驱动），用数据线连接你的 iPhone。
+            2. 将下载的 `AutoSkipAd-unsigned.ipa` 拖入 Sideloadly，填入**你自己的 Apple ID** 点击 **Start**（按提示完成苹果双重认证）。
+            3. 安装完成后在 iPhone 打开 **设置 → 通用 → VPN与设备管理**，信任你的 Apple ID 证书。
+            4. 打开桌面「清爽助手」，按提示前往 **设置 → Safari 浏览器 → 扩展**（iOS 18 在 **设置 → App → Safari 浏览器 → 扩展**）开启过滤扩展并允许访问网站。
+
+            ### 有效期与续签（重要）
+            - 免费 Apple ID 签名的有效期只有 **7 天**，到期后 App 打不开但本地配置不丢。
+            - 过期后把手机连电脑用 Sideloadly 重新签名覆盖安装即可；也可改用 **AltStore / SideStore** 在同一 Wi-Fi 下自动后台续签。
+            - 若想通过 TestFlight 链接“点链接直接安装”（90 天有效、无需电脑签名），需要发布者拥有 99 美元/年的苹果付费开发者账号并提供邀请链接；本页面未附链接时请按上面方式自签。
+
+            ### 能力边界说明
+            在未越狱设备上，苹果沙盒禁止第三方 App 跨应用读取界面或模拟点击，因此**无法跳过微信、淘宝、抖音等第三方 App 内部的开屏广告**。完整说明见仓库 README.md。

@@ -1,0 +1,85 @@
+[
+  {
+    "trigger": {
+      "url-filter": ".*",
+      "if-domain": [
+        "*.doubleclick.net",
+        "*.googlesyndication.com",
+        "*.googleadservices.com",
+        "*.googletagmanager.com",
+        "*.googletagservices.com",
+        "*.adservice.google.com",
+        "*.adnxs.com",
+        "*.criteo.com",
+        "*.taboola.com",
+        "*.outbrain.com",
+        "*.scorecardresearch.com",
+        "*.quantserve.com"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": ".*",
+      "if-domain": [
+        "*.pos.baidu.com",
+        "*.cpro.baidu.com",
+        "*.hm.baidu.com",
+        "*.tanx.com",
+        "*.alimama.com",
+        "*.mmstat.com",
+        "*.admaster.com.cn",
+        "*.miaozhen.com",
+        "*.adview.cn",
+        "*.inmobi.com",
+        "*.mobvista.com",
+        "*.umeng.com",
+        "*.umeng.co"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "https?://[^/]*bdstatic\\.com/bdpc"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[^/]*/(pagead|adserver|admanager|popad)[/?#_.-]"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": ".*",
+      "selector": "[id^=\"ad_\"], [class*=\"ad-banner\"], [class*=\"ad-container\"], [class*=\"ad-wrapper\"], [class*=\"splash-ad\"], [class*=\"pop-ad\"], [class*=\"popup-ad\"], [class*=\"float-ad\"], .adsbygoogle, iframe[src*=\"doubleclick\"], iframe[src*=\"googlesyndication\"]"
+    },
+    "action": {
+      "type": "css-display-none"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": ".*",
+      "if-domain": [
+        "*.doubleclick.net",
+        "*.googlesyndication.com",
+        "*.adnxs.com"
+      ]
+    },
+    "action": {
+      "type": "block-cookies"
+    }
+  }
+]
