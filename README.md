@@ -1,6 +1,50 @@
+<div align="center">
+
 # 清爽助手（AutoSkipAd iOS）
 
-面向未越狱 iPhone 的合规广告辅助工具：**Safari 网页广告过滤扩展 + 分享链接追踪参数净化器**。
+**给未越狱 iPhone 的清爽小工具：拦截 Safari 网页广告，洗掉分享链接里的追踪尾巴。**
+
+[![最新版本](https://img.shields.io/github/v/release/look-book777/AutoSkipAdIOS?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=2F6BFF)](https://github.com/look-book777/AutoSkipAdIOS/releases/latest)
+[![iOS 版本](https://img.shields.io/badge/iOS-15.0%2B-blue)](https://github.com/look-book777/AutoSkipAdIOS/releases)
+[![技术栈](https://img.shields.io/badge/Swift-SwiftUI-orange)](https://github.com/look-book777/AutoSkipAdIOS)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
+[**下载最新未签名 IPA**](https://github.com/look-book777/AutoSkipAdIOS/releases/latest/download/AutoSkipAd-unsigned.ipa) · [安装指南](#下载后怎么安装普通使用者先看这里) · [GitHub 云端编译](#方式一无-mac使用-github-actions-云端编译)
+
+</div>
+
+> 苹果禁止普通 App 跨应用点击按钮，所以我们不做一个“假装能跳广告”的盲点点炮器。  
+> **清爽助手**把力气花在你每天真正能用上的两件事上：**干净地浏览 Safari 网页**、**干净地转发和打开链接**。
+
+## 两个实用功能，零第三方依赖
+
+### 1. Safari 网页广告过滤
+内置苹果原生 `Content Blocker` 扩展（`AdBlocker`），无需常驻代理、不用装描述文件：
+- 拦截常见网页弹窗、悬浮横幅、贴片广告容器。
+- 屏蔽 Google DoubleClick、百度联盟等常见广告域名与第三方追踪 Cookie。
+- 规则全部是本地静态 JSON（[blockerList.json](AdBlockerExtension/blockerList.json)），代码透明可审计。
+
+### 2. 分享链接净化器
+从微信、微博、抖音、淘宝分享出来的链接，往往拖着一长串 `utm_*`、`spm`、`share_token` 等跟踪参数：
+- 一键读取剪贴板，自动提取网址并洗掉几十个常见追踪参数。
+- 支持一键复制净化后的干净链接，或直接交给 Safari 打开。
+- **全程本机处理，代码里没有任何网络请求**，剪贴板内容不会离开你的手机。
+
+### 姊妹项目（安卓用户直达）
+安卓平台允许无障碍服务跨应用操作，如果你想要真正的“自动跳过 App 开屏广告”，请使用我做的安卓版：**[look-book777/AutoSkipAd](https://github.com/look-book777/AutoSkipAd)**（仅 37 KB，APK 直接安装）。
+
+## 界面预览
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/tab-cleaner.png" width="320" alt="链接净化界面预览"><br><b>Tab 1：链接净化</b>（预览图）</td>
+    <td align="center"><img src="docs/images/tab-safari.png" width="320" alt="网页过滤界面预览"><br><b>Tab 2：网页过滤</b>（预览图）</td>
+  </tr>
+</table>
+</div>
+
+> **能力边界（实话实说）**：在未越狱设备上，苹果沙盒禁止第三方 App 跨应用读取界面或模拟点击。因此本工具**只能过滤 Safari 浏览器里的网页广告，不能跳过微信、淘宝、抖音等第三方 App 内部的开屏广告**。如果你看到的是宣称“未越狱免签名自动跳过所有 App 开屏广告”的普通 IPA，请提高警惕。
 
 ## 下载后怎么安装？（普通使用者先看这里）
 
@@ -9,82 +53,46 @@
 ### 方式 A：免费自签安装（无需付费账号，需要一台电脑）
 
 1. 在 Windows 上下载并安装 [Sideloadly](https://sideloadly.io/)（同时安装 iTunes 或 Apple Devices 驱动），用数据线连接你的 iPhone。
-2. 从本仓库 **Releases** 下载 `AutoSkipAd-unsigned.ipa`，拖入 Sideloadly，输入**你自己的 Apple ID**，点击 **Start**（按提示输入苹果双重认证验证码）。
+2. 下载 Releases 里的 `AutoSkipAd-unsigned.ipa`，拖入 Sideloadly，输入**你自己的 Apple ID**，点击 **Start**（按提示输入苹果双重认证验证码）。
 3. 安装完成后，在 iPhone 上打开 **设置 → 通用 → VPN与设备管理**，点击你的 Apple ID 并选择**信任**。
 4. 回到桌面打开「清爽助手」，按「网页过滤」页的提示前往 **设置 → Safari 浏览器 → 扩展**（iOS 18 在 **设置 → App → Safari 浏览器 → 扩展**）开启扩展并允许访问网站。
 
-有效期与续签说明：
-
+**有效期与续签说明**：
 - 免费 Apple ID 签名的应用有效期只有 **7 天**。到期后 App 图标还在但打不开，本地配置不会丢失。
-- 过期处理：把手机连电脑重新用 Sideloadly 覆盖签名一次即可；也可以改用 **AltStore / SideStore**，在电脑和手机处于同一 Wi-Fi 时自动后台续签，免去每周手动操作。
-- 请勿使用他人提供的已签名 IPA（绑定别人的设备 UDID 和证书，既装不上也不安全）。
+- 过期后把手机连电脑重新用 Sideloadly 覆盖签名一次即可；也可以改用 **AltStore / SideStore**，在电脑和手机处于同一 Wi-Fi 时自动后台续签。
+- 请勿安装他人提供、绑定了别人设备 UDID 的已签名 IPA。
 
 ### 方式 B：TestFlight 链接直接安装（无需电脑，需作者支持）
 
-TestFlight 是苹果官方的测试分发渠道，别人只需点击邀请链接、在 TestFlight 里安装即可，无需自己签名，单次有效期 **90 天**。但这需要发布者拥有 **苹果付费开发者账号（99 美元/年）** 并上传通过审核的构建。
+TestFlight 是苹果官方测试渠道，点击邀请链接即可安装（90 天有效、无需自签），但需要发布者拥有 **苹果付费开发者账号（99 美元/年）** 并通过审核。本仓库目前未提供 TestFlight 链接，请使用上方的自签方式。
 
-- 如果本仓库说明里**没有提供 TestFlight 邀请链接**，请使用上方的方式 A 自己签名安装。
-- 如果你想帮别人“点链接直接装”而提供 TestFlight，需要自行注册付费开发者账号操作。
+## 开发者指南：构建与发布
 
-## 功能与边界
+本项目工程不依赖任何第三方 SPM / CocoaPods 包，也不需要付费开发者权限的 App Groups 能力。最低支持 iOS 15，使用 SwiftUI 开发。
 
-本应用提供两个基于苹果官方公开接口实现的功能：
+### 方式一：无 Mac，使用 GitHub Actions 云端编译
 
-- **Safari 网页过滤**：内置 `Content Blocker` 扩展（`AdBlocker`），拦截 Safari 浏览器中的弹窗、悬浮横幅、贴片广告、常见广告脚本及第三方追踪 Cookie。规则全部为本地静态 JSON，不经过代理或 VPN。
-- **链接净化**：自动识别剪贴板中的分享链接，剔除 `utm_*`、`spm`、`share_token`、渠道号等跟踪参数后再复制转发或用 Safari 打开。
+本仓库已内置 [build-ipa.yml](.github/workflows/build-ipa.yml)，fork 或上传到你自己的公开仓库即可免费使用 GitHub 的 macOS 编译机：
 
-> **能力边界说明（重要）**
->
-> 在未越狱的 iOS 设备上，苹果沙盒禁止第三方 App 跨应用读取界面控件或模拟点击。因此本项目**无法跳过微信、淘宝、抖音等第三方 App 内部的开屏广告**，也不会用固定坐标盲点的连点器去干扰正常操作。
+1. 确保 `.github/workflows/build-ipa.yml` 位于仓库根目录，仓库可见性设为 **Public**（macOS runner 免费不限时长）。
+2. 打开仓库 **Actions** 页面，确认已启用工作流，选择 **Build iOS IPA** 手动点 **Run workflow**。
+3. 构建完成后，在该次运行的 **Artifacts** 中下载 `AutoSkipAd-iOS-IPA`，解压即得 `AutoSkipAd-unsigned.ipa`。
 
-## 项目结构
+### 发布正式版本到 Releases（自动挂 IPA 附件）
 
-```text
-AutoSkipAd.xcodeproj/              Xcode 工程文件（SwiftUI，最低支持 iOS 15）
-AutoSkipAd/                        主 App：链接净化、Safari 扩展状态检查与规则重载
-AdBlockerExtension/                Safari Content Blocker 扩展与 blockerList.json 规则
-.github/workflows/build-ipa.yml    GitHub Actions 云端无签名 IPA 自动构建配置
-build-ipa.sh                       macOS 本地一键构建 IPA 脚本
-```
+1. 在网页打开 **Releases → Create a new release**，创建一个新标签如 `v1.0.0` 并点击 **Publish release**（本地有 Git 也可执行 `git tag v1.0.0 && git push origin v1.0.0`）。
+2. 工作流跑完后会自动把未签名 IPA 挂到该 Release 附件中，并附上简短的安装说明。
 
-工程不使用任何第三方 SPM / CocoaPods 依赖，也不需要 App Groups 等付费开发者权限，方便免费 Apple ID 签名。
+### 方式二：在 macOS 本地编译
 
-## 方式一：无 Mac，使用 GitHub Actions 云端编译
-
-1. 将本仓库所有文件（包含 `.github` 目录）上传到 GitHub 仓库根目录（仓库建议设为 **Public**，免费使用 Actions 的 macOS 编译机）。
-2. 打开仓库 **Actions** 页面，首次进入若出现启用工作流提示，点击确认启用；左侧选择 **Build iOS IPA**，点击 **Run workflow** 手动运行。
-3. 构建完成后，在该次运行记录底部的 **Artifacts** 区域下载 `AutoSkipAd-iOS-IPA`，解压得到 `AutoSkipAd-unsigned.ipa`。
-
-## 发布正式版本到 Releases
-
-如果希望访客直接在右侧 Releases 页面下载 IPA（而不是进 Actions 找临时附件），可以发布一个版本标签。仓库的工作流已配置好自动上传 IPA 到 Release。
-
-**纯网页操作（无需安装 Git）**：
-
-1. 打开仓库首页右侧 **Releases → Create a new release**（或 **Draft a new release**）。
-2. 点击 **Choose a tag**，输入 `v1.0.0` 后点击下方的 **Create new tag: v1.0.0 on publish**。
-3. 填写标题（如 `v1.0.0`），更新说明可以随意写几句（工作流跑完后会自动覆盖为内置的详细安装说明），点击 **Publish release**。
-4. 稍等几分钟，Actions 会自动开始构建并把 `AutoSkipAd-unsigned.ipa` 作为附件补传到你刚创建的这个 Release 里。
-
-**命令行方式（本地装有 Git）**：
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-注意：上传到 Release 的 IPA 是**未签名包**，访客下载后仍需用自己的 Apple ID 通过 Sideloadly 等工具签名后才能安装。请勿把绑定了你个人证书和设备 UDID 的签名 IPA 公开发布。
-
-## 方式二：在 macOS 本地编译
-
-需要 macOS + Xcode 15 及以上版本：
+需要 macOS + Xcode 15 及以上：
 
 ```bash
 chmod +x build-ipa.sh
 ./build-ipa.sh
 ```
 
-或者直接用 `xcodebuild`：
+或直接运行 `xcodebuild`：
 
 ```bash
 xcodebuild \
@@ -99,19 +107,21 @@ xcodebuild \
   build
 ```
 
-## 安装到 iPhone（Windows + Sideloadly）
+### 自定义规则与参数
 
-1. 在 Windows 上安装 **Sideloadly** 以及 iTunes（或 Apple Devices 驱动），用数据线连接 iPhone。
-2. 将 `AutoSkipAd-unsigned.ipa` 拖入 Sideloadly，输入自己的 **Apple ID** 开始签名安装（按提示完成双重认证）。
-3. 安装完成后在 iPhone 进入 **设置 → 通用 → VPN与设备管理**，信任对应的 Apple ID 开发者证书。
-4. 打开「清爽助手」，按「网页过滤」页引导前往 **设置 → Safari 浏览器 → 扩展** 开启「清爽助手」的网页过滤扩展，并允许访问网站。
+- **广告过滤规则**：编辑 [AdBlockerExtension/blockerList.json](AdBlockerExtension/blockerList.json)。注意 `if-domain` 只写域名（如 `*.example.com`），不要包含路径。改完重装后，在 App 内点一下「重新加载拦截规则」即可生效。
+- **链接追踪参数名单**：编辑 [AutoSkipAd/URLCleaner.swift](AutoSkipAd/URLCleaner.swift) 中的 `exactKeys` 和 `prefixKeys`。
 
-注意：使用免费 Apple ID 签名，应用有效期为 **7 天**。过期后 App 不会丢失本地配置，重新用 Sideloadly 签名覆盖安装（或配合 AltStore 自动续签）即可。
+## 项目结构
 
-## 自定义规则
-
-- 修改广告过滤规则：编辑 `AdBlockerExtension/blockerList.json`，注意 `if-domain` 只填写域名（如 `*.example.com`），不要包含路径。修改后重新构建安装，并在 App 内点击「重新加载拦截规则」。
-- 修改追踪参数名单：编辑 `AutoSkipAd/URLCleaner.swift` 中的 `exactKeys` 和 `prefixKeys`。
+```text
+AutoSkipAd.xcodeproj/              Xcode 工程文件（SwiftUI，最低 iOS 15）
+AutoSkipAd/                        主 App：链接净化、Safari 扩展状态检查与规则重载
+AdBlockerExtension/                Safari Content Blocker 扩展与 blockerList.json
+.github/workflows/build-ipa.yml    GitHub Actions 云端构建与自动发布 Release 配置
+docs/images/                       README 预览图
+build-ipa.sh                       macOS 本地一键构建 IPA 脚本
+```
 
 ## 隐私说明
 
@@ -119,4 +129,4 @@ xcodebuild \
 
 ## License
 
-本项目基于 [MIT License](LICENSE) 开源。
+基于 [MIT License](LICENSE) 开源。觉得有用的话，欢迎点个 Star 支持一下。
