@@ -1,20 +1,9 @@
 [
   {
     "trigger": {
-      "url-filter": ".*",
-      "if-domain": [
-        "*.doubleclick.net",
-        "*.googlesyndication.com",
-        "*.googleadservices.com",
-        "*.googletagmanager.com",
-        "*.googletagservices.com",
-        "*.adservice.google.com",
-        "*.adnxs.com",
-        "*.criteo.com",
-        "*.taboola.com",
-        "*.outbrain.com",
-        "*.scorecardresearch.com",
-        "*.quantserve.com"
+      "url-filter": "^https?://([a-z0-9-]+\\.)*doubleclick\\.net(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
       ]
     },
     "action": {
@@ -23,21 +12,9 @@
   },
   {
     "trigger": {
-      "url-filter": ".*",
-      "if-domain": [
-        "*.pos.baidu.com",
-        "*.cpro.baidu.com",
-        "*.hm.baidu.com",
-        "*.tanx.com",
-        "*.alimama.com",
-        "*.mmstat.com",
-        "*.admaster.com.cn",
-        "*.miaozhen.com",
-        "*.adview.cn",
-        "*.inmobi.com",
-        "*.mobvista.com",
-        "*.umeng.com",
-        "*.umeng.co"
+      "url-filter": "^https?://([a-z0-9-]+\\.)*googlesyndication\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
       ]
     },
     "action": {
@@ -46,40 +23,253 @@
   },
   {
     "trigger": {
-      "url-filter": "https?://[^/]*bdstatic\\.com/bdpc"
-    },
-    "action": {
-      "type": "block"
-    }
-  },
-  {
-    "trigger": {
-      "url-filter": "^https?://[^/]*/(pagead|adserver|admanager|popad)[/?#_.-]"
-    },
-    "action": {
-      "type": "block"
-    }
-  },
-  {
-    "trigger": {
-      "url-filter": ".*",
-      "selector": "[id^=\"ad_\"], [class*=\"ad-banner\"], [class*=\"ad-container\"], [class*=\"ad-wrapper\"], [class*=\"splash-ad\"], [class*=\"pop-ad\"], [class*=\"popup-ad\"], [class*=\"float-ad\"], .adsbygoogle, iframe[src*=\"doubleclick\"], iframe[src*=\"googlesyndication\"]"
-    },
-    "action": {
-      "type": "css-display-none"
-    }
-  },
-  {
-    "trigger": {
-      "url-filter": ".*",
-      "if-domain": [
-        "*.doubleclick.net",
-        "*.googlesyndication.com",
-        "*.adnxs.com"
+      "url-filter": "^https?://([a-z0-9-]+\\.)*googleadservices\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
       ]
     },
     "action": {
-      "type": "block-cookies"
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*googletagservices\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*adservice\\.google\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*adnxs\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*criteo\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*taboola\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*outbrain\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*scorecardresearch\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*quantserve\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*pos\\.baidu\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*cpro\\.baidu\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*hm\\.baidu\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*tanx\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*mmstat\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*admaster\\.com\\.cn(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*miaozhen\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*adview\\.cn(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*inmobi\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*mobvista\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*umeng\\.com(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*umeng\\.co(:[0-9]+)?[/?#]",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9-]+\\.)*bdstatic\\.com(:[0-9]+)?/bdpc",
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": ".*"
+    },
+    "action": {
+      "type": "css-display-none",
+      "selector": ".adsbygoogle, iframe[src^=\"https://securepubads.g.doubleclick.net/\"], iframe[src^=\"https://googleads.g.doubleclick.net/\"], iframe[src^=\"https://pagead2.googlesyndication.com/\"]"
     }
   }
 ]

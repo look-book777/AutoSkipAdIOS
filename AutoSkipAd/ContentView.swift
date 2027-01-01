@@ -19,30 +19,42 @@ struct ContentView: View {
 
 struct URLCleanerView: View {
     @State private var input: String = ""
-    @State private var cleaned: String = ""
+    @State private var result: URLCleaner.Result?
+
+    private var cleaned: String { result?.url.absoluteString ?? "" }
+
+    private var resultPlaceholder: String {
+        input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? "输入链接后在这里显示"
+            : "没有找到 HTTP 或 HTTPS 链接"
+    }
     @State private var toast: String = ""
 
     var body: some View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("粘贴从微信、微博、抖音、淘宝等分享出来的链接，自动去掉 utm、spm、渠道号等追踪参数后再打开或转发。")
+                    Text("粘贴分享文字或网址，移除常见追踪参数后再打开或转发。剪贴板仅在你点击读取时访问。")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
 
                     TextEditor(text: $input)
+                        .accessibilityLabel("分享文字或网址")
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
                         .frame(minHeight: 120)
                         .padding(8)
                         .background(Color(.secondarySystemBackground))
                         .cornerRadius(10)
                         .onChange(of: input) { newValue in
-                            refreshCleaned(from: newValue)
+                            result = URLCleaner.clean(newValue)
+                            toast = ""
                         }
 
                     HStack(spacing: 12) {
                         Button {
                             if let text = UIPasteboard.general.string {
-                                input = URLCleaner.extractURL(from: text)
+                                input = text
                             } else {
                                 showToast("剪贴板里没有文字或链接")
                             }
@@ -54,7 +66,8 @@ struct URLCleanerView: View {
 
                         Button("清空") {
                             input = ""
-                            cleaned = ""
+                            result = nil
+                            toast = ""
                         }
                         .buttonStyle(.bordered)
                     }
@@ -62,7 +75,7 @@ struct URLCleanerView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("净化结果")
                             .font(.headline)
-                        Text(cleaned.isEmpty ? "输入链接后在这里显示" : cleaned)
+                        Text(cleaned.isEmpty ? resultPlaceholder : cleaned)
                             .font(.callout)
                             .foregroundColor(cleaned.isEmpty ? .secondary : .primary)
                             .textSelection(.enabled)
@@ -70,6 +83,11 @@ struct URLCleanerView: View {
                             .padding(12)
                             .background(Color(.secondarySystemBackground))
                             .cornerRadius(10)
+                        if let result = result {
+                            Text(result.removedCount == 0 ? "已保留原链接" : "已移除 \(result.removedCount) 个追踪参数")
+                                .font(.footnote)
+                                .foregroundColor(.secondary)
+                        }
                     }
 
                     Button {
@@ -83,7 +101,7 @@ struct URLCleanerView: View {
                     .disabled(cleaned.isEmpty)
 
                     Button {
-                        if let url = URL(string: cleaned) {
+                        if let url = result?.url {
                             UIApplication.shared.open(url)
                         }
                     } label: {
@@ -91,7 +109,7 @@ struct URLCleanerView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
-                    .disabled(cleaned.isEmpty || URL(string: cleaned) == nil)
+                    .disabled(result == nil)
 
                     if !toast.isEmpty {
                         Text(toast)
@@ -102,18 +120,8 @@ struct URLCleanerView: View {
                 .padding()
             }
             .navigationTitle("链接净化")
-            .onAppear {
-                if input.isEmpty, let text = UIPasteboard.general.string,
-                   URLCleaner.extractURL(from: text).contains("http") {
-                    input = URLCleaner.extractURL(from: text)
-                }
-            }
-        }
-    }
 
-    private func refreshCleaned(from raw: String) {
-        let extracted = URLCleaner.extractURL(from: raw)
-        cleaned = URLCleaner.clean(extracted)
+        }
     }
 
     private func showToast(_ message: String) {
@@ -122,7 +130,10 @@ struct URLCleanerView: View {
 }
 
 struct SafariBlockerView: View {
-    @State private var isEnabled: Bool = false
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var isEnabled: Bool?
+    @State private var stateRequestID = UUID()
+    @State private var reloadMessage: String?
     @State private var statusMessage: String = "正在检查扩展状态…"
     @State private var busy: Bool = false
 
@@ -138,11 +149,11 @@ struct SafariBlockerView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(spacing: 10) {
-                        Image(systemName: isEnabled ? "checkmark.shield.fill" : "exclamationmark.shield")
+                        Image(systemName: isEnabled == true ? "checkmark.shield.fill" : "shield")
                             .font(.title2)
-                            .foregroundColor(isEnabled ? .green : .orange)
+                            .foregroundColor(isEnabled == true ? .green : .secondary)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(isEnabled ? "Safari 广告拦截：已开启" : "Safari 广告拦截：未开启")
+                            Text(isEnabled.map { $0 ? "Safari 网页过滤已开启" : "Safari 网页过滤未开启" } ?? "Safari 网页过滤")
                                 .font(.headline)
                             Text(statusMessage)
                                 .font(.footnote)
@@ -152,12 +163,13 @@ struct SafariBlockerView: View {
 
                     Button {
                         busy = true
+                        reloadMessage = nil
                         SFContentBlockerManager.reloadContentBlocker(withIdentifier: blockerIdentifier) { error in
                             DispatchQueue.main.async {
                                 if let error = error {
-                                    statusMessage = "重新加载规则失败：\(error.localizedDescription)"
+                                    reloadMessage = "重新加载规则失败：\(error.localizedDescription)"
                                 } else {
-                                    statusMessage = "规则已重新加载"
+                                    reloadMessage = "规则已重新加载"
                                 }
                                 refreshState()
                                 busy = false
@@ -169,54 +181,50 @@ struct SafariBlockerView: View {
                     }
                     .buttonStyle(.bordered)
                     .disabled(busy)
-
-                    Button {
-                        if let url = URL(string: UIApplication.openSettingsURLString) {
-                            UIApplication.shared.open(url)
-                        }
-                    } label: {
-                        Label("打开系统设置", systemImage: "gear")
-                            .frame(maxWidth: .infinity)
+                    if let message = reloadMessage {
+                        Text(message).font(.footnote).foregroundColor(.secondary)
                     }
-                    .buttonStyle(.borderedProminent)
 
                     GroupBox("开启步骤") {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("1. 打开 iPhone「设置」。")
                             Text("2. 下滑找到「Safari 浏览器」（iOS 18 在「设置 → App → Safari 浏览器」）。")
                             Text("3. 点「扩展」，在列表里找到「清爽助手」的网页过滤扩展并打开。")
-                            Text("4. 权限选择「允许」所有网站，然后回到本页点「重新加载拦截规则」。")
+                            Text("4. 回到本页确认状态，再用 Safari 打开网页测试。")
                         }
                         .font(.footnote)
                     }
 
-                    GroupBox("能力边界说明（重要）") {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("• 能拦截：Safari 浏览器里的弹窗广告、悬浮横幅、贴片广告和常见广告脚本。")
-                            Text("• 不能拦截：微信、淘宝、抖音等第三方 App 内部的开屏广告。iOS 沙盒禁止普通 App 跨应用读取界面或模拟点击，任何不越狱的 App 都做不到。")
-                            Text("• 想减少 App 间互相唤醒：可在「设置 → Safari 浏览器 → 高级 → 阻止跨网站跟踪」开启保护，并谨慎点击网页里的跳转提示。")
-                        }
+                    Text("过滤范围限于 Safari 网页。遇到网站异常，可通过 Safari 的网页菜单为该网站关闭内容拦截器。")
                         .font(.footnote)
                         .foregroundColor(.secondary)
-                    }
                 }
                 .padding()
             }
             .navigationTitle("网页过滤")
-            .onAppear {
-                refreshState()
+            .onAppear { refreshState() }
+            .onChange(of: scenePhase) { phase in
+                if phase == .active { refreshState() }
             }
         }
     }
 
     private func refreshState() {
+        let requestID = UUID()
+        stateRequestID = requestID
         SFContentBlockerManager.getStateOfContentBlocker(withIdentifier: blockerIdentifier) { state, error in
             DispatchQueue.main.async {
+                guard stateRequestID == requestID else { return }
                 if let error = error {
+                    self.isEnabled = nil
                     self.statusMessage = "无法读取状态：\(error.localizedDescription)"
                     return
                 }
-                let enabled = state?.isEnabled ?? false
+                guard let enabled = state?.isEnabled else {
+                    self.isEnabled = nil
+                    self.statusMessage = "暂时无法确认扩展状态，请检查 Safari 扩展设置。"
+                    return
+                }
                 self.isEnabled = enabled
                 self.statusMessage = enabled ? "拦截规则已生效，请用 Safari 打开网页测试" : "按下方步骤去 Safari 扩展设置里开启"
             }
