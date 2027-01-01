@@ -1,57 +1,83 @@
 import Foundation
 
 enum URLCleaner {
+    struct Result {
+        let url: URL
+        let removedCount: Int
+    }
+
     private static let exactKeys: Set<String> = [
-        "spm", "scm", "scm_id", "gclid", "fbclid", "msclkid", "yclid", "ttclid",
-        "dclid", "wbraid", "gbraid", "twclid", "li_fat_id", "mc_cid", "mc_eid",
-        "share_token", "share_source", "share_medium", "share_plat", "share_from",
-        "share_id", "share_tag", "tt_from", "tt_campaign", "from_channel",
-        "channel", "channelid", "channel_id", "clickid", "click_id", "ad_id",
-        "adgroup_id", "campaign_id", "creative_id", "adx_id", "trace_id",
-        "track_id", "tracking_id", "referrer", "_campaign", "igshid", "mkt_tok",
-        "aff_id", "affiliate_id", "ref_src", "ref_url"
+        "spm", "gclid", "fbclid", "msclkid", "yclid", "ttclid", "dclid", "wbraid",
+        "gbraid", "twclid", "li_fat_id", "mc_cid", "mc_eid", "igshid", "mkt_tok",
+        "ref_src", "pk_campaign", "pk_kwd", "pk_medium", "pk_source"
     ]
-
-    private static let prefixKeys: [String] = [
-        "utm_", "spm_", "pk_campaign", "pk_kwd", "pk_medium", "pk_source"
+    private static let sensitiveKeys: Set<String> = [
+        "signature", "sig", "sign", "token", "access_token", "auth_token",
+        "code", "state", "oauth_signature", "x-amz-signature", "x-goog-signature"
     ]
+    private static let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
 
-    static func isTrackingKey(_ name: String) -> Bool {
-        let lower = name.lowercased()
-        if exactKeys.contains(lower) {
-            return true
+    static func clean(_ text: String) -> Result? {
+        guard let url = firstWebURL(in: text) else {
+            return nil
         }
-        return prefixKeys.contains { lower.hasPrefix($0) }
+        guard var parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let query = parts.percentEncodedQuery else {
+            return Result(url: url, removedCount: 0)
+        }
+
+        // Keep each surviving field in its original encoded form and order.
+        let fields = query.split(separator: "&", omittingEmptySubsequences: false)
+        let names = fields.map { field in
+            let encoded = field.prefix { $0 != "=" }
+            return encoded.removingPercentEncoding?.lowercased() ?? ""
+        }
+        if names.contains(where: sensitiveKeys.contains) {
+            return Result(url: url, removedCount: 0)
+        }
+
+        var removedCount = 0
+        let kept = zip(fields, names).compactMap { field, name -> Substring? in
+            if exactKeys.contains(name) || name.hasPrefix("utm_") || name.hasPrefix("spm_") {
+                removedCount += 1
+                return nil
+            }
+            return field
+        }
+        guard removedCount > 0 else {
+            return Result(url: url, removedCount: 0)
+        }
+        parts.percentEncodedQuery = kept.allSatisfy(\.isEmpty) ? nil : kept.joined(separator: "&")
+        guard let cleaned = parts.url else {
+            return Result(url: url, removedCount: 0)
+        }
+        return Result(url: cleaned, removedCount: removedCount)
     }
 
-    static func clean(_ raw: String) -> String {
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let url = URL(string: trimmed),
-              var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
-            return trimmed
+    private static func firstWebURL(in text: String) -> URL? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.contains(where: \.isWhitespace), let fullURL = URL(string: trimmed),
+           isWebURL(fullURL) {
+            return fullURL
         }
-        if let queryItems = components.queryItems {
-            let kept = queryItems.filter { !isTrackingKey($0.name) }
-            components.queryItems = kept.isEmpty ? nil : kept
+        let range = NSRange(trimmed.startIndex..., in: trimmed)
+        guard let detector = detector else {
+            return nil
         }
-        var result = components.string ?? trimmed
-        while result.contains("?&") {
-            result = result.replacingOccurrences(of: "?&", with: "?")
-        }
-        if result.hasSuffix("?") {
-            result.removeLast()
-        }
-        return result
-    }
-
-    static func extractURL(from text: String) -> String {
-        if let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) {
-            let range = NSRange(text.startIndex..., in: text)
-            if let match = detector.firstMatch(in: text, options: [], range: range),
-               let url = match.url {
-                return url.absoluteString
+        var firstURL: URL?
+        detector.enumerateMatches(in: trimmed, options: [], range: range) { match, _, stop in
+            if let url = match?.url, isWebURL(url) {
+                firstURL = url
+                stop.pointee = true
             }
         }
-        return text
+        return firstURL
+    }
+
+    private static func isWebURL(_ url: URL) -> Bool {
+        guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" else {
+            return false
+        }
+        return !(url.host ?? "").isEmpty
     }
 }

@@ -2,6 +2,7 @@ name: Build iOS IPA
 
 on:
   workflow_dispatch:
+  pull_request:
   push:
     branches:
       - main
@@ -28,6 +29,11 @@ jobs:
 
       - name: Show Xcode version
         run: xcodebuild -version
+
+      - name: Verify URL cleaning and compile Safari rules
+        run: |
+          swiftc AutoSkipAd/URLCleaner.swift Tests/Verify.swift -o "$RUNNER_TEMP/autoskipad-verify"
+          "$RUNNER_TEMP/autoskipad-verify" AdBlockerExtension/blockerList.json
 
       - name: Build unsigned iOS app
         run: |
@@ -68,13 +74,4 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: build/AutoSkipAd-unsigned.ipa
-          body: |
-            **清爽助手 v1.0.0** 首个正式版发布。
-
-            ### 主要功能
-            - **Safari 网页过滤**：内置 Content Blocker 扩展，拦截网页弹窗、悬浮广告和常见追踪脚本。
-            - **链接净化**：一键去除分享链接中的 `utm_*`、`spm` 等追踪参数。
-
-            ### 安装须知
-            - 附件 **`AutoSkipAd-unsigned.ipa` 为未签名安装包**，iOS 不能直接安装。请在电脑上使用 **Sideloadly** 搭配自己的 Apple ID 签名安装（免费签名有效期 7 天，过期重签即可），详细步骤见仓库 README.md。
-            - 受 iOS 沙盒限制，本工具仅过滤 Safari 网页广告，**无法跳过第三方 App 内部的开屏广告**。
+          generate_release_notes: true
